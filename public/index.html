@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gitreel: an animated story of your GitHub life</title>
+<meta name="description" content="An animated story card of your GitHub life, for your profile README.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+  :root { color-scheme: dark; --ink: #f5f2ea; --dim: #a9a6b8; --pink: #ff6ec7; --bg: #0e0d16; --line: #2a2838; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 56px 24px 72px; }
+  h1 { font-size: 44px; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h1 span { color: var(--pink); }
+  h2 { font-size: 22px; margin: 44px 0 10px; }
+  p { color: var(--dim); margin: 0 0 14px; }
+  .card { width: 100%; aspect-ratio: 2 / 1; border-radius: 22px; display: block; margin: 28px 0 8px; background: #1a1826; }
+  form { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 12px; }
+  input { flex: 1 1 240px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #15141f; color: var(--ink); font: inherit; }
+  button { padding: 12px 18px; border-radius: 12px; border: 0; background: var(--pink); color: #1a0d16; font: 600 16px system-ui, sans-serif; cursor: pointer; }
+  pre { background: #15141f; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; color: var(--ink); font: 14px/1.5 ui-monospace, "SFMono-Regular", Menlo, monospace; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  td { border-top: 1px solid var(--line); padding: 8px 10px 8px 0; vertical-align: top; color: var(--dim); }
+  td:first-child { color: var(--ink); font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
+  a { color: var(--pink); }
+  footer { margin-top: 56px; color: var(--dim); font-size: 14px; }
+  .note { font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Your GitHub life, <span>as a story.</span></h1>
+  <p>gitreel turns your public GitHub history into an animated card for your profile README: when you joined, your most-loved repo, your languages, when you code, your year, and the kind of coder you are.</p>
+
+  <img class="card" id="preview" src="/api/story?user=parvez&amp;tz=America/Los_Angeles" alt="An example gitreel story" width="840" height="420">
+  <p class="note" id="preview-note">Example: @parvez</p>
+
+  <h2>Make yours</h2>
+  <form id="form">
+    <input id="user" name="user" placeholder="Your GitHub user name" autocomplete="off" spellcheck="false" maxlength="39" required>
+    <button type="submit">Show my story</button>
+  </form>
+  <p class="note" id="error" hidden>That isn't a valid GitHub user name.</p>
+  <p>Paste this into your profile README:</p>
+  <pre id="snippet">&lt;img src="https://gitreel-app.vercel.app/api/story?user=YOUR-NAME" alt="My GitHub story" width="840"&gt;</pre>
+
+  <h2>Options</h2>
+  <table>
+    <tr><td>chapter=crown-jewel</td><td>One chapter, still. Also <code>beginning</code>, <code>languages</code>, <code>clock</code>, <code>this-year</code>, <code>summary</code>.</td></tr>
+    <tr><td>chapters=clock,summary</td><td>Which chapters the story plays, in order.</td></tr>
+    <tr><td>poster=summary</td><td>The chapter shown when animations are turned off.</td></tr>
+    <tr><td>tz=Europe/Berlin</td><td>Time zone for the clock.</td></tr>
+    <tr><td>avatar=1</td><td>Your profile picture instead of a letter.</td></tr>
+  </table>
+
+  <h2>Privacy</h2>
+  <p>gitreel reads only public GitHub data, at most about once a day, and keeps nothing else. Cards are plain images with no scripts.</p>
+
+  <footer>
+    Open source on <a href="https://github.com/parvez/gitreel">GitHub</a> (MIT). Inspired by <a href="https://github.com/nikhils4/github-unwrapped">GitHub Unwrapped</a>.
+  </footer>
+</main>
+<script>
+  (function () {
+    var LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
+    var form = document.getElementById("form");
+    var input = document.getElementById("user");
+    var preview = document.getElementById("preview");
+    var note = document.getElementById("preview-note");
+    var snippet = document.getElementById("snippet");
+    var error = document.getElementById("error");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = input.value.trim().replace(/^@/, "");
+      if (!LOGIN.test(name)) { error.hidden = false; return; }
+      error.hidden = true;
+      var q = "user=" + encodeURIComponent(name);
+      preview.src = "/api/story?" + q;
+      preview.alt = name + "'s GitHub story";
+      note.textContent = "@" + name;
+      snippet.textContent = '<img src="https://gitreel-app.vercel.app/api/story?' + q + '" alt="My GitHub story" width="840">';
+    });
+  })();
+</script>
+</body>
+</html>
