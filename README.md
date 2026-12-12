@@ -100,8 +100,6 @@ python3 scripts/shoot.py shots/sample shots/sample.png
 The embedded fonts live in `src/svg/fonts.generated.ts`, built by
 `scripts/build_fonts.py` (see the comment at the top of that file).
 
-Design notes: [`docs/superpowers/specs/2026-12-12-gitreel-design.md`](docs/superpowers/specs/2026-12-12-gitreel-design.md).
-
 ## Credits
 
 gitreel is inspired by [GitHub Unwrapped](https://github.com/nikhils4/github-unwrapped)
