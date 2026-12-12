@@ -16,7 +16,7 @@
     "@vercel/functions": "^4.0.0"
   },
   "devDependencies": {
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.11",
     "@xmldom/xmldom": "^0.9.12",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
