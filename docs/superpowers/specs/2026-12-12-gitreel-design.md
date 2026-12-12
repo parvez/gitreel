@@ -3,7 +3,7 @@
 Date: 2026-12-12
 Status: approved 2026-12-12 (Parvez asked for it to be built overnight with the calls below)
 Repo (to be created): `github.com/parvez/gitreel`
-Public instance: Vercel project `gitreel` (`gitreel.vercel.app` was taken; the production address is set during rollout)
+Public instance: `https://gitreel-app.vercel.app` (Vercel project `gitreel`; `gitreel.vercel.app` was taken)
 
 ## 1. Why
 
