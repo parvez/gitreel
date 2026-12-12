@@ -4,5 +4,9 @@
     "api/*.ts": {
       "maxDuration": 30
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/api/story/:user", "destination": "/api/story?user=:user" },
+    { "source": "/api/stats/:user", "destination": "/api/stats?user=:user" }
+  ]
 }

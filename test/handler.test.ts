@@ -76,7 +76,7 @@ describe("handleStory", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("public, max-age=600");
     expect(await res.text()).toContain("valid GitHub user name");
-    expect(await (await story("", setup().deps)).text()).toContain("?user=");
+    expect(await (await story("", setup().deps)).text()).toContain("/api/story/YOUR-NAME");
   });
   it("says when nobody has that name", async () => {
     const res = await story("user=nobody-here", setup({ owner: null }).deps);
@@ -119,6 +119,17 @@ describe("handleStory", () => {
     const svg = await (await story("user=parvez&chapter=summary&avatar=1", deps)).text();
     expect(seen).toHaveLength(1);
     expect(svg).toContain("data:image/png;base64,");
+  });
+});
+
+describe("path-style links", () => {
+  it("serves /api/story/NAME", async () => {
+    const res = await handleStory(new Request("https://gitreel.test/api/story/parvez?chapter=crown-jewel"), setup().deps);
+    expect(await res.text()).toContain("network_scanner");
+  });
+  it("serves /api/stats/NAME", async () => {
+    const res = await handleStats(new Request("https://gitreel.test/api/stats/parvez"), setup().deps);
+    expect((await res.json()).login).toBe("parvez");
   });
 });
 
