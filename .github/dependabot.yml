@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # The actions in .github/workflows, all in one weekly pull request.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week after a release, so a bad or hijacked one is likely caught
+    # and pulled before it reaches this repo.
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # npm packages, all in one weekly pull request, with the same wait.
+  # Security updates aren't affected by the cooldown.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        patterns: ["*"]
