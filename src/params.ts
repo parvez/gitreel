@@ -22,10 +22,26 @@ function isChapter(s: string): s is ChapterId {
   return (CHAPTER_IDS as readonly string[]).includes(s);
 }
 
+/**
+ * The user name from /api/<endpoint>/NAME, or else from ?user=NAME.
+ * The path form wins when both are present.
+ */
+export function userFromUrl(url: URL, endpoint: "story" | "stats"): string {
+  const m = new RegExp(`^/api/${endpoint}/([^/]+)/?$`).exec(url.pathname);
+  if (m) {
+    try {
+      return decodeURIComponent(m[1]!).trim();
+    } catch {
+      return "";
+    }
+  }
+  return (url.searchParams.get("user") ?? "").trim();
+}
+
 export function parseParams(url: URL): { ok: true; opts: StoryOptions } | { ok: false; error: string } {
   const q = url.searchParams;
-  const user = (q.get("user") ?? "").trim();
-  if (!user) return { ok: false, error: "Add ?user=YOUR-GITHUB-NAME to the link." };
+  const user = userFromUrl(url, "story");
+  if (!user) return { ok: false, error: "Put your GitHub user name at the end of the link: /api/story/YOUR-NAME" };
   if (!isValidLogin(user)) return { ok: false, error: "That isn't a valid GitHub user name." };
 
   const one = q.get("chapter");

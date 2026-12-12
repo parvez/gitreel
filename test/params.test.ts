@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidLogin, parseParams } from "../src/params.js";
+import { isValidLogin, parseParams, userFromUrl } from "../src/params.js";
 import { CHAPTER_IDS } from "../src/types.js";
 
 const parse = (q: string) => parseParams(new URL(`https://x.test/api/story?${q}`));
@@ -54,5 +54,35 @@ describe("parseParams", () => {
   it("turns on the avatar with avatar=1", () => {
     const r = parse("user=parvez&avatar=1");
     expect(r.ok && r.opts.avatar).toBe(true);
+  });
+});
+
+describe("user name in the path", () => {
+  const at = (path: string) => parseParams(new URL(`https://x.test${path}`));
+  it("reads /api/story/NAME", () => {
+    const r = at("/api/story/parvez");
+    expect(r.ok && r.opts.user).toBe("parvez");
+  });
+  it("keeps the other options in the query", () => {
+    const r = at("/api/story/parvez?chapter=clock&tz=America/Los_Angeles");
+    expect(r.ok && r.opts.chapter).toBe("clock");
+    expect(r.ok && r.opts.tz).toBe("America/Los_Angeles");
+  });
+  it("accepts a trailing slash", () => {
+    const r = at("/api/story/parvez/");
+    expect(r.ok && r.opts.user).toBe("parvez");
+  });
+  it("prefers the path over ?user=", () => {
+    const r = at("/api/story/parvez?user=octocat");
+    expect(r.ok && r.opts.user).toBe("parvez");
+  });
+  it("rejects a bad name in the path", () => {
+    expect(at("/api/story/-bad").ok).toBe(false);
+    expect(at("/api/story/a%2Fb").ok).toBe(false);
+    expect(at("/api/story/").ok).toBe(false);
+  });
+  it("works for the stats endpoint too", () => {
+    expect(userFromUrl(new URL("https://x.test/api/stats/parvez"), "stats")).toBe("parvez");
+    expect(userFromUrl(new URL("https://x.test/api/stats?user=parvez"), "stats")).toBe("parvez");
   });
 });
