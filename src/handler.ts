@@ -2,7 +2,7 @@ import { cachedNewestId, loadUser, type KV } from "./cache.js";
 import { compute, validZone } from "./compute.js";
 import { fetchNewestId, fetchRateLimit, fetchUser, GitHubError, type FetchResult } from "./github.js";
 import { jsonResponse, svgResponse } from "./http.js";
-import { isValidLogin, parseParams } from "./params.js";
+import { isValidLogin, parseParams, userFromUrl } from "./params.js";
 import { renderChapter, renderMessage, renderStory } from "./svg/render.js";
 import type { ChapterId, RawData } from "./types.js";
 
@@ -117,8 +117,8 @@ export async function handleStory(req: Request, deps: Deps): Promise<Response> {
 
 export async function handleStats(req: Request, deps: Deps): Promise<Response> {
   const url = new URL(req.url);
-  const user = (url.searchParams.get("user") ?? "").trim();
-  if (!isValidLogin(user)) return jsonResponse({ error: "Add ?user= with a valid GitHub user name." }, 400, "short");
+  const user = userFromUrl(url, "stats");
+  if (!isValidLogin(user)) return jsonResponse({ error: "Use /api/stats/NAME with a valid GitHub user name." }, 400, "short");
   if (!allowed(user, deps)) return jsonResponse({ error: "This copy of gitreel only shows selected people." }, 403, "hour");
   const data = await load(user, deps);
   switch (data.kind) {

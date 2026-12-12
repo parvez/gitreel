@@ -4,7 +4,7 @@ An animated story card of your GitHub life, for your profile README. Six short
 chapters fade from one to the next: when you joined, your most-loved repo, your
 languages, when you code, your year, and the kind of coder you are.
 
-<img src="https://gitreel-app.vercel.app/api/story?user=parvez&tz=America/Los_Angeles" alt="parvez's story on GitHub" width="840">
+<img src="https://gitreel-app.vercel.app/api/story/parvez?tz=America/Los_Angeles" alt="parvez's story on GitHub" width="840">
 
 ## Add it to your profile
 
@@ -12,13 +12,13 @@ Paste this into your profile README (the `README.md` in the repo named after
 you), with your own user name:
 
 ```html
-<img src="https://gitreel-app.vercel.app/api/story?user=YOUR-NAME" alt="My GitHub story" width="840">
+<img src="https://gitreel-app.vercel.app/api/story/YOUR-NAME" alt="My GitHub story" width="840">
 ```
 
 Prefer one chapter, still? Add `&chapter=`:
 
 ```html
-<img src="https://gitreel-app.vercel.app/api/story?user=YOUR-NAME&chapter=crown-jewel" alt="My most-starred repo" width="840">
+<img src="https://gitreel-app.vercel.app/api/story/YOUR-NAME?chapter=crown-jewel" alt="My most-starred repo" width="840">
 ```
 
 ## Chapters
@@ -37,9 +37,12 @@ story. Asked for on its own, it shows a short note instead.
 
 ## Options
 
+Options go after a `?` at the end of the link, joined with `&`, for example
+`/api/story/YOUR-NAME?chapter=clock&tz=Europe/Berlin`. (The older form
+`/api/story?user=YOUR-NAME` also works.)
+
 | Option | Example | What it does |
 |---|---|---|
-| `user` | `user=parvez` | Whose story. Required. |
 | `chapter` | `chapter=clock` | Show one chapter, without animation. |
 | `chapters` | `chapters=crown-jewel,clock,summary` | Which chapters the story plays, in this order. |
 | `poster` | `poster=crown-jewel` | The chapter shown to people who have turned off animations. Default `summary`. |
@@ -60,7 +63,7 @@ story. Asked for on its own, it shows a short note instead.
 - The clock uses each commit's time zone as recorded by git. If you commit from
   several places or from CI, pass `tz=` to read everything in your own time.
 
-There's also `GET /api/stats?user=NAME`, the facts behind the cards as JSON.
+There's also `GET /api/stats/NAME`, the facts behind the cards as JSON.
 
 ## Run your own copy
 

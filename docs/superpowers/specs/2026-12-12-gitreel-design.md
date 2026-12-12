@@ -22,10 +22,10 @@ story into the README as an image that animates by itself.
 
 ```md
 <!-- the animated story: chapters fade from one to the next, looping -->
-<img src="https://gitreel.vercel.app/api/story?user=parvez" alt="parvez on GitHub">
+<img src="https://gitreel-app.vercel.app/api/story/parvez" alt="parvez on GitHub">
 
 <!-- one chapter, still -->
-<img src="https://gitreel.vercel.app/api/story?user=parvez&chapter=crown-jewel" alt="parvez's most-starred repo">
+<img src="https://gitreel-app.vercel.app/api/story/parvez?chapter=crown-jewel" alt="parvez's most-starred repo">
 ```
 
 A wide card (840 x 420), dark and colourful, one colour scheme per chapter,
@@ -125,7 +125,7 @@ My calls (Parvez can overrule any of these):
 
 ### 9.1 URL and options
 
-One endpoint: `GET /api/story`
+One endpoint: `GET /api/story/NAME` (also `GET /api/story?user=NAME`; the path form wins if both are given)
 
 | Parameter | Values | Default |
 |---|---|---|
@@ -142,7 +142,7 @@ Invalid `user` gives an error card (still a valid SVG, HTTP 200, so README
 images never show as broken), plus a short cache time.
 
 Also: `GET /` serves a small landing page (what it is, the embed line, a live
-example, credits). `GET /api/stats?user=NAME` returns the computed facts as
+example, credits). `GET /api/stats/NAME` returns the computed facts as
 JSON (public data only), for checking and for people who want to build on it.
 `GET /api/health` reports token rate-limit headroom (no
 secrets) for monitoring.
