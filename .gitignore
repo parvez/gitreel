@@ -1,6 +1,9 @@
 node_modules/
 .vercel/
-.superpowers/
 shots/
 *.log
 __pycache__/
+
+# AI planning working files (keep local)
+.superpowers/
+docs/superpowers/
