@@ -118,7 +118,7 @@ export async function handleStory(req: Request, deps: Deps): Promise<Response> {
 export async function handleStats(req: Request, deps: Deps): Promise<Response> {
   const url = new URL(req.url);
   const user = userFromUrl(url, "stats");
-  if (!isValidLogin(user)) return jsonResponse({ error: "Use /api/stats/NAME with a valid GitHub user name." }, 400, "short");
+  if (!isValidLogin(user)) return jsonResponse({ error: "Use /stats/NAME with a valid GitHub user name." }, 400, "short");
   if (!allowed(user, deps)) return jsonResponse({ error: "This copy of gitreel only shows selected people." }, 403, "hour");
   const data = await load(user, deps);
   switch (data.kind) {

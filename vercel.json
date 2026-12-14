@@ -6,6 +6,8 @@
     }
   },
   "rewrites": [
+    { "source": "/story/:user", "destination": "/api/story?user=:user" },
+    { "source": "/stats/:user", "destination": "/api/stats?user=:user" },
     { "source": "/api/story/:user", "destination": "/api/story?user=:user" },
     { "source": "/api/stats/:user", "destination": "/api/stats?user=:user" }
   ]
