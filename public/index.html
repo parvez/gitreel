@@ -33,7 +33,7 @@
   <h1>Your GitHub life, <span>as a story.</span></h1>
   <p>gitreel turns your public GitHub history into an animated card for your profile README: when you joined, your most-loved repo, your languages, when you code, your year, and the kind of coder you are.</p>
 
-  <img class="card" id="preview" src="/api/story/parvez?tz=America/Los_Angeles" alt="An example gitreel story" width="840" height="420">
+  <img class="card" id="preview" src="/story/parvez?tz=America/Los_Angeles" alt="An example gitreel story" width="840" height="420">
   <p class="note" id="preview-note">Example: @parvez</p>
 
   <h2>Make yours</h2>
@@ -43,7 +43,7 @@
   </form>
   <p class="note" id="error" hidden>That isn't a valid GitHub user name.</p>
   <p>Paste this into your profile README:</p>
-  <pre id="snippet">&lt;img src="https://gitreel.banners.sh/api/story/YOUR-NAME" alt="My GitHub story" width="840"&gt;</pre>
+  <pre id="snippet">&lt;img src="https://gitreel.banners.sh/story/YOUR-NAME" alt="My GitHub story" width="840"&gt;</pre>
 
   <h2>Options</h2>
   <table>
@@ -75,7 +75,7 @@
       var name = input.value.trim().replace(/^@/, "");
       if (!LOGIN.test(name)) { error.hidden = false; return; }
       error.hidden = true;
-      var path = "/api/story/" + encodeURIComponent(name);
+      var path = "/story/" + encodeURIComponent(name);
       preview.src = path;
       preview.alt = name + "'s GitHub story";
       note.textContent = "@" + name;

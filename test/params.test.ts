@@ -81,7 +81,17 @@ describe("user name in the path", () => {
     expect(at("/api/story/a%2Fb").ok).toBe(false);
     expect(at("/api/story/").ok).toBe(false);
   });
+  it("reads the short /story/NAME", () => {
+    const r = at("/story/parvez?chapter=clock");
+    expect(r.ok && r.opts.user).toBe("parvez");
+    expect(r.ok && r.opts.chapter).toBe("clock");
+  });
+  it("does not mix up the two endpoints", () => {
+    expect(userFromUrl(new URL("https://x.test/stats/parvez"), "story")).toBe("");
+    expect(userFromUrl(new URL("https://x.test/story/parvez"), "stats")).toBe("");
+  });
   it("works for the stats endpoint too", () => {
+    expect(userFromUrl(new URL("https://x.test/stats/parvez"), "stats")).toBe("parvez");
     expect(userFromUrl(new URL("https://x.test/api/stats/parvez"), "stats")).toBe("parvez");
     expect(userFromUrl(new URL("https://x.test/api/stats?user=parvez"), "stats")).toBe("parvez");
   });
