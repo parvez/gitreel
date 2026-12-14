@@ -4,7 +4,7 @@ An animated story card of your GitHub life, for your profile README. Six short
 chapters fade from one to the next: when you joined, your most-loved repo, your
 languages, when you code, your year, and the kind of coder you are.
 
-<img src="https://gitreel-app.vercel.app/api/story/parvez?tz=America/Los_Angeles" alt="parvez's story on GitHub" width="840">
+<img src="https://gitreel.banners.sh/api/story/parvez?tz=America/Los_Angeles" alt="parvez's story on GitHub" width="840">
 
 ## Add it to your profile
 
@@ -12,13 +12,13 @@ Paste this into your profile README (the `README.md` in the repo named after
 you), with your own user name:
 
 ```html
-<img src="https://gitreel-app.vercel.app/api/story/YOUR-NAME" alt="My GitHub story" width="840">
+<img src="https://gitreel.banners.sh/api/story/YOUR-NAME" alt="My GitHub story" width="840">
 ```
 
 Prefer one chapter, still? Add `&chapter=`:
 
 ```html
-<img src="https://gitreel-app.vercel.app/api/story/YOUR-NAME?chapter=crown-jewel" alt="My most-starred repo" width="840">
+<img src="https://gitreel.banners.sh/api/story/YOUR-NAME?chapter=crown-jewel" alt="My most-starred repo" width="840">
 ```
 
 ## Chapters
