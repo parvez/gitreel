@@ -100,16 +100,16 @@ describe("preview loading state", () => {
   it("ignores a load event that arrives when nothing is loading", () => {
     const p = page();
     p.fire("load"); // the example card finishing its first load
-    expect(p.note.textContent).toBe("Example: @parvez");
+    expect(p.note.textContent).toBe("@parvez");
   });
 
   it("leaves the preview alone for an invalid name", () => {
     const p = page();
     p.submit("not a name");
     expect(p.error.hidden).toBe(false);
-    expect(p.preview.getAttribute("src")).toBe("/story/parvez?tz=America/Los_Angeles");
+    expect(p.preview.getAttribute("src")).toBe("/story/parvez");
     expect(p.preview.classList.contains("loading")).toBe(false);
-    expect(p.note.textContent).toBe("Example: @parvez");
+    expect(p.note.textContent).toBe("@parvez");
   });
 });
 
@@ -150,7 +150,7 @@ describe("live options", () => {
   it("waits for a short pause before redrawing", () => {
     const p = page();
     change("avatar", true);
-    expect(p.preview.getAttribute("src")).toBe("/story/parvez?tz=America/Los_Angeles");
+    expect(p.preview.getAttribute("src")).toBe("/story/parvez");
     wait();
     expect(p.preview.getAttribute("src")).toBe("/story/parvez?avatar=1");
   });
@@ -160,7 +160,7 @@ describe("live options", () => {
     change("avatar", true);
     change("avatar", false);
     wait();
-    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/parvez");
     expect(p.preview.getAttribute("src")).toBe("/story/parvez");
   });
 
@@ -169,7 +169,7 @@ describe("live options", () => {
     change("chapter-clock", false);
     change("chapter-summary", false);
     wait();
-    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?chapters=beginning,crown-jewel,languages,this-year");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/parvez?chapters=beginning,crown-jewel,languages,this-year");
     const poster = byId<HTMLSelectElement>("poster");
     expect([...poster.options].map((o) => o.value)).toEqual(["beginning", "crown-jewel", "languages", "this-year"]);
     expect(poster.value).toBe("this-year");
@@ -179,10 +179,10 @@ describe("live options", () => {
     const p = page();
     change("poster", "languages");
     wait();
-    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?poster=languages");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/parvez?poster=languages");
     change("poster", "summary");
     wait();
-    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/parvez");
   });
 
   it("never lets the last chapter be turned off", () => {
@@ -202,7 +202,7 @@ describe("live options", () => {
     expect(byId<HTMLSelectElement>("poster").disabled).toBe(true);
     change("still", "clock");
     wait();
-    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?chapter=clock");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/parvez?chapter=clock");
     change("mode-story", true);
     expect(byId<HTMLSelectElement>("still").hidden).toBe(true);
     expect(byId<HTMLInputElement>("chapter-beginning").disabled).toBe(false);
@@ -216,20 +216,20 @@ describe("live options", () => {
     change("avatar", true);
     wait();
     expect(link(p)).toBe(
-      "https://gitreel.banners.sh/story/YOUR-NAME?chapters=beginning,crown-jewel,languages,this-year,summary&poster=languages&tz=Europe/Berlin&avatar=1",
+      "https://gitreel.banners.sh/story/parvez?chapters=beginning,crown-jewel,languages,this-year,summary&poster=languages&tz=Europe/Berlin&avatar=1",
     );
     change("mode-still", true);
     change("still", "clock");
     wait();
-    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?chapter=clock&tz=Europe/Berlin&avatar=1");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/parvez?chapter=clock&tz=Europe/Berlin&avatar=1");
   });
 
-  it("applies the options to the example before a name, and to the name after", () => {
+  it("applies the options to parvez until another name is typed", () => {
     const p = page();
     change("avatar", true);
     wait();
     expect(p.preview.getAttribute("src")).toBe("/story/parvez?avatar=1");
-    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?avatar=1");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/parvez?avatar=1");
     p.submit("ketan");
     expect(p.preview.getAttribute("src")).toBe("/story/ketan?avatar=1");
     expect(link(p)).toBe("https://gitreel.banners.sh/story/ketan?avatar=1");
@@ -244,7 +244,7 @@ describe("live options", () => {
     change("avatar", true);
     wait();
     expect(p.preview.classList.contains("loading")).toBe(false);
-    expect(p.note.textContent).toBe("Example: @parvez");
+    expect(p.note.textContent).toBe("@parvez");
   });
 
   it("keeps the preview and link when an invalid name is entered after changing options", () => {
@@ -254,7 +254,7 @@ describe("live options", () => {
     p.submit("bad name");
     expect(p.error.hidden).toBe(false);
     expect(p.preview.getAttribute("src")).toBe("/story/parvez?avatar=1");
-    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?avatar=1");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/parvez?avatar=1");
   });
 });
 
@@ -269,6 +269,14 @@ describe("one live builder", () => {
     expect(p.preview.getAttribute("src")).toBe("/story/ketan?chapters=summary&tz=America/Los_Angeles");
   });
 
+  it("starts with parvez in the name box, the card and the link", () => {
+    const p = page();
+    expect(byId<HTMLInputElement>("user").value).toBe("parvez");
+    expect(p.preview.getAttribute("src")).toBe("/story/parvez");
+    expect(p.note.textContent).toBe("@parvez");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/parvez");
+  });
+
   it("has no submit button", () => {
     page();
     expect(document.querySelector('button[type="submit"]')).toBeNull();
@@ -279,7 +287,7 @@ describe("one live builder", () => {
     type("ketan");
     expect(link(p)).toBe("https://gitreel.banners.sh/story/ketan");
     wait(799);
-    expect(p.preview.getAttribute("src")).toBe("/story/parvez?tz=America/Los_Angeles");
+    expect(p.preview.getAttribute("src")).toBe("/story/parvez");
     wait(1);
     expect(p.preview.getAttribute("src")).toBe("/story/ketan");
     expect(p.note.textContent).toMatch(/^Loading @ketan's story/);
@@ -292,12 +300,12 @@ describe("one live builder", () => {
     expect(p.preview.getAttribute("src")).toBe("/story/ketan");
   });
 
-  it("goes back to the example when the name is cleared", () => {
+  it("goes back to parvez when the name is cleared", () => {
     const p = page();
     type("ketan");
     wait(800);
     type("");
-    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/parvez");
     wait(800);
     expect(p.preview.getAttribute("src")).toBe("/story/parvez");
     expect(p.error.hidden).toBe(true);

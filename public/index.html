@@ -62,7 +62,7 @@
       <div class="controls">
         <form id="form">
           <label class="field" for="user">GitHub user name</label>
-          <input id="user" name="user" placeholder="e.g. octocat" autocomplete="off" spellcheck="false" maxlength="39" enterkeyhint="done">
+          <input id="user" name="user" value="parvez" placeholder="parvez" autocomplete="off" spellcheck="false" maxlength="39" enterkeyhint="done">
         </form>
         <p class="note" id="error" hidden>That isn't a valid GitHub user name.</p>
         <div class="options" id="options">
@@ -96,15 +96,15 @@
         </div>
       </div>
       <figure class="result">
-        <img class="card" id="preview" src="/story/parvez?tz=America/Los_Angeles" alt="An example gitreel story" width="840" height="420">
-        <figcaption class="note" id="preview-note" aria-live="polite">Example: @parvez</figcaption>
+        <img class="card" id="preview" src="/story/parvez" alt="@parvez's GitHub story" width="840" height="420">
+        <figcaption class="note" id="preview-note" aria-live="polite">@parvez</figcaption>
       </figure>
     </div>
     <div class="link-head">
       <p>Your README link (updates as you go)</p>
       <button type="button" id="copy">Copy</button>
     </div>
-    <pre id="snippet">&lt;img src="https://gitreel.banners.sh/story/YOUR-NAME" alt="My GitHub story" width="840"&gt;</pre>
+    <pre id="snippet">&lt;img src="https://gitreel.banners.sh/story/parvez" alt="My GitHub story" width="840"&gt;</pre>
     <p class="note">To change the order the chapters play in, edit <code>chapters=</code> in the link. The <a href="https://github.com/parvez/gitreel#readme">README</a> lists every option.</p>
   </section>
 
@@ -124,10 +124,11 @@
     var note = document.getElementById("preview-note");
     var snippet = document.getElementById("snippet");
     var error = document.getElementById("error");
-    var name = ""; // the user name entered, or "" for the @parvez example
+    var DEFAULT_NAME = "parvez"; // shown until another name is typed, and when the box is empty
+    var name = DEFAULT_NAME;
     var loading = false;
 
-    function caption() { return name ? "@" + name : "Example: @parvez"; }
+    function caption() { return "@" + name; }
     function settle(text) {
       loading = false;
       preview.classList.remove("loading");
@@ -143,13 +144,13 @@
       loading = true;
       preview.classList.add("loading");
       preview.setAttribute("aria-busy", "true");
-      preview.alt = "@" + (name || "parvez") + "'s GitHub story";
-      note.textContent = "Loading @" + (name || "parvez") + "'s story\u2026 the first look at someone can take up to 20 seconds.";
+      preview.alt = "@" + name + "'s GitHub story";
+      note.textContent = "Loading @" + name + "'s story\u2026 the first look at someone can take up to 20 seconds.";
       preview.src = path;
     }
     preview.addEventListener("load", function () { if (loading) settle(caption()); });
     preview.addEventListener("error", function () {
-      if (loading) settle("Couldn't load @" + (name || "parvez") + "'s story. Try again in a minute.");
+      if (loading) settle("Couldn't load @" + name + "'s story. Try again in a minute.");
     });
 
     // Live options. Server defaults (src/params.ts): every chapter in this order,
@@ -214,13 +215,13 @@
       return parts.length ? "?" + parts.join("&") : "";
     }
     function writeLink() {
-      snippet.textContent = '<img src="https://gitreel.banners.sh/story/' + (name ? encodeURIComponent(name) : "YOUR-NAME") + cardQuery() + '" alt="My GitHub story" width="840">';
+      snippet.textContent = '<img src="https://gitreel.banners.sh/story/' + encodeURIComponent(name) + cardQuery() + '" alt="My GitHub story" width="840">';
     }
     function apply() {
       clearTimeout(timer);
       timer = null;
       writeLink();
-      show("/story/" + encodeURIComponent(name || "parvez") + cardQuery());
+      show("/story/" + encodeURIComponent(name) + cardQuery());
     }
     function later(ms) {
       clearTimeout(timer);
@@ -249,7 +250,7 @@
       clearTimeout(errorTimer);
       if (t === "" || LOGIN.test(t)) {
         error.hidden = true;
-        name = t;
+        name = t || DEFAULT_NAME;
         writeLink();
         later(NAME_PAUSE);
       } else {
@@ -262,7 +263,7 @@
       clearTimeout(errorTimer);
       if (t !== "" && !LOGIN.test(t)) { error.hidden = false; return; }
       error.hidden = true;
-      name = t;
+      name = t || DEFAULT_NAME;
       apply();
     });
 
