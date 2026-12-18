@@ -10,28 +10,41 @@
   :root { color-scheme: dark; --ink: #f5f2ea; --dim: #a9a6b8; --pink: #ff6ec7; --bg: #0e0d16; --line: #2a2838; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 900px; margin: 0 auto; padding: 56px 24px 72px; }
+  main { max-width: 1040px; margin: 0 auto; padding: 56px 24px 72px; }
   h1 { font-size: 44px; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
   h1 span { color: var(--pink); }
   h2 { font-size: 22px; margin: 44px 0 10px; }
-  p { color: var(--dim); margin: 0 0 14px; }
-  .card { width: 100%; aspect-ratio: 2 / 1; border-radius: 22px; display: block; margin: 28px 0 8px; background: #1a1826; transition: opacity .2s; }
+  p { color: var(--dim); margin: 0 0 14px; max-width: 70ch; }
+  .builder { border: 1px solid var(--line); border-radius: 22px; padding: 22px 24px 20px; margin: 32px 0 0; background: #12111b; }
+  .builder h2 { margin: 0 0 4px; }
+  .builder-grid { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 18px; }
+  .result { margin: 0; position: sticky; top: 16px; }
+  .card { width: 100%; aspect-ratio: 2 / 1; border-radius: 18px; display: block; margin: 0 0 8px; background: #1a1826; transition: opacity .2s; }
   .card.loading { opacity: .45; animation: waiting 1.4s ease-in-out infinite alternate; }
   @keyframes waiting { to { opacity: .25; } }
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card.loading { animation: none; } }
-  form { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 12px; }
-  #user { flex: 1 1 240px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #15141f; color: var(--ink); font: inherit; }
-  .options { margin: 8px 0 24px; }
+  #form { margin: 0 0 6px; }
+  .field { display: block; color: var(--ink); font-size: 15px; margin: 0 0 6px; }
+  #user { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #15141f; color: var(--ink); font: inherit; }
+  .link-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 8px; }
+  .link-head p { margin: 0; color: var(--ink); font-size: 15px; }
+  @media (max-width: 760px) {
+    .builder { padding: 18px 16px; }
+    .builder-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .result { order: -1; top: 0; z-index: 1; background: #12111b; padding: 8px 0 4px; }
+  }
+  .options { margin: 12px 0 0; }
   .options fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px; padding: 8px 14px 12px; }
   .options legend { color: var(--ink); padding: 0 6px; font-size: 15px; }
   .options label { display: inline-flex; align-items: center; gap: 7px; margin: 6px 18px 0 0; color: var(--dim); font-size: 15px; }
   .options .row { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 6px 0 0; }
+  .options .row label { flex-wrap: wrap; }
   .options select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: #15141f; color: var(--ink); font: 15px system-ui, sans-serif; max-width: 100%; }
   .options input, .options select { accent-color: var(--pink); }
   .options :disabled, .options label:has(:disabled) { opacity: .45; }
   .options [hidden] { display: none; }
-  button { padding: 12px 18px; border-radius: 12px; border: 0; background: var(--pink); color: #1a0d16; font: 600 16px system-ui, sans-serif; cursor: pointer; }
-  pre { background: #15141f; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; color: var(--ink); font: 14px/1.5 ui-monospace, "SFMono-Regular", Menlo, monospace; }
+  button { padding: 8px 16px; border-radius: 10px; border: 0; background: var(--pink); color: #1a0d16; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+  pre { margin: 0 0 10px; white-space: pre-wrap; word-break: break-all; background: #15141f; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; color: var(--ink); font: 14px/1.5 ui-monospace, "SFMono-Regular", Menlo, monospace; }
   a { color: var(--pink); }
   footer { margin-top: 56px; color: var(--dim); font-size: 14px; }
   .note { font-size: 14px; }
@@ -42,49 +55,58 @@
   <h1>Your GitHub life, <span>as a story.</span></h1>
   <p>gitreel turns your public GitHub history into an animated card for your profile README: when you joined, your most-loved repo, your languages, when you code, your year, and the kind of coder you are.</p>
 
-  <img class="card" id="preview" src="/story/parvez?tz=America/Los_Angeles" alt="An example gitreel story" width="840" height="420">
-  <p class="note" id="preview-note" aria-live="polite">Example: @parvez</p>
-
-  <h2>Make yours</h2>
-  <form id="form">
-    <input id="user" name="user" placeholder="Your GitHub user name" autocomplete="off" spellcheck="false" maxlength="39" required>
-    <button type="submit">Show my story</button>
-  </form>
-  <p class="note" id="error" hidden>That isn't a valid GitHub user name.</p>
-
-  <div class="options" id="options">
-    <fieldset>
-      <legend>Show</legend>
-      <label><input type="radio" name="mode" id="mode-story" value="story" checked> The animated story</label>
-      <label><input type="radio" name="mode" id="mode-still" value="still"> One chapter, still</label>
-      <select id="still" aria-label="Chapter to show" hidden>
-        <option value="beginning">Beginning</option>
-        <option value="crown-jewel">Crown jewel</option>
-        <option value="languages">Languages</option>
-        <option value="clock">Clock</option>
-        <option value="this-year">This year</option>
-        <option value="summary" selected>Summary</option>
-      </select>
-    </fieldset>
-    <fieldset>
-      <legend>Chapters in the story</legend>
-      <label><input type="checkbox" id="chapter-beginning" checked> Beginning</label>
-      <label><input type="checkbox" id="chapter-crown-jewel" checked> Crown jewel</label>
-      <label><input type="checkbox" id="chapter-languages" checked> Languages</label>
-      <label><input type="checkbox" id="chapter-clock" checked> Clock</label>
-      <label><input type="checkbox" id="chapter-this-year" checked> This year</label>
-      <label><input type="checkbox" id="chapter-summary" checked> Summary</label>
-      <div class="row"><label>When animations are off, show <select id="poster"></select></label></div>
-    </fieldset>
-    <div class="row">
-      <label>Time zone for the clock <select id="tz"></select></label>
-      <label><input type="checkbox" id="avatar"> Use my profile picture</label>
+  <section class="builder" aria-labelledby="build-title">
+    <h2 id="build-title">Build your card</h2>
+    <p class="note">Everything here changes the card and the link.</p>
+    <div class="builder-grid">
+      <div class="controls">
+        <form id="form">
+          <label class="field" for="user">GitHub user name</label>
+          <input id="user" name="user" placeholder="e.g. octocat" autocomplete="off" spellcheck="false" maxlength="39" enterkeyhint="done">
+        </form>
+        <p class="note" id="error" hidden>That isn't a valid GitHub user name.</p>
+        <div class="options" id="options">
+          <fieldset>
+            <legend>Show</legend>
+            <label><input type="radio" name="mode" id="mode-story" value="story" checked> The animated story</label>
+            <label><input type="radio" name="mode" id="mode-still" value="still"> One chapter, still</label>
+            <select id="still" aria-label="Chapter to show" hidden>
+              <option value="beginning">Beginning</option>
+              <option value="crown-jewel">Crown jewel</option>
+              <option value="languages">Languages</option>
+              <option value="clock">Clock</option>
+              <option value="this-year">This year</option>
+              <option value="summary" selected>Summary</option>
+            </select>
+          </fieldset>
+          <fieldset>
+            <legend>Chapters in the story</legend>
+            <label><input type="checkbox" id="chapter-beginning" checked> Beginning</label>
+            <label><input type="checkbox" id="chapter-crown-jewel" checked> Crown jewel</label>
+            <label><input type="checkbox" id="chapter-languages" checked> Languages</label>
+            <label><input type="checkbox" id="chapter-clock" checked> Clock</label>
+            <label><input type="checkbox" id="chapter-this-year" checked> This year</label>
+            <label><input type="checkbox" id="chapter-summary" checked> Summary</label>
+            <div class="row"><label>When animations are off, show <select id="poster"></select></label></div>
+          </fieldset>
+          <div class="row">
+            <label>Time zone for the clock <select id="tz"></select></label>
+            <label><input type="checkbox" id="avatar"> Use my profile picture</label>
+          </div>
+        </div>
+      </div>
+      <figure class="result">
+        <img class="card" id="preview" src="/story/parvez?tz=America/Los_Angeles" alt="An example gitreel story" width="840" height="420">
+        <figcaption class="note" id="preview-note" aria-live="polite">Example: @parvez</figcaption>
+      </figure>
     </div>
-  </div>
-
-  <p>Paste this into your profile README:</p>
-  <pre id="snippet">&lt;img src="https://gitreel.banners.sh/story/YOUR-NAME" alt="My GitHub story" width="840"&gt;</pre>
-  <p class="note">To change the order the chapters play in, edit <code>chapters=</code> in the link. The <a href="https://github.com/parvez/gitreel#readme">README</a> lists every option.</p>
+    <div class="link-head">
+      <p>Your README link (updates as you go)</p>
+      <button type="button" id="copy">Copy</button>
+    </div>
+    <pre id="snippet">&lt;img src="https://gitreel.banners.sh/story/YOUR-NAME" alt="My GitHub story" width="840"&gt;</pre>
+    <p class="note">To change the order the chapters play in, edit <code>chapters=</code> in the link. The <a href="https://github.com/parvez/gitreel#readme">README</a> lists every option.</p>
+  </section>
 
   <h2>Privacy</h2>
   <p>gitreel reads only public GitHub data, at most about once a day, and keeps nothing else. Cards are plain images with no scripts.</p>
@@ -191,12 +213,18 @@
       if (avatar.checked) parts.push("avatar=1");
       return parts.length ? "?" + parts.join("&") : "";
     }
+    function writeLink() {
+      snippet.textContent = '<img src="https://gitreel.banners.sh/story/' + (name ? encodeURIComponent(name) : "YOUR-NAME") + cardQuery() + '" alt="My GitHub story" width="840">';
+    }
     function apply() {
       clearTimeout(timer);
       timer = null;
-      var query = cardQuery();
-      snippet.textContent = '<img src="https://gitreel.banners.sh/story/' + (name ? encodeURIComponent(name) : "YOUR-NAME") + query + '" alt="My GitHub story" width="840">';
-      show("/story/" + encodeURIComponent(name || "parvez") + query);
+      writeLink();
+      show("/story/" + encodeURIComponent(name || "parvez") + cardQuery());
+    }
+    function later(ms) {
+      clearTimeout(timer);
+      timer = setTimeout(apply, ms);
     }
 
     options.addEventListener("change", function (e) {
@@ -207,17 +235,59 @@
         fillPoster();
       }
       if (t === poster) posterChosen = true;
-      clearTimeout(timer);
-      timer = setTimeout(apply, 300);
+      later(300);
     });
 
+    // The name is live too: the link follows every keystroke, and the card
+    // follows once typing pauses, so half-typed names don't each start a
+    // slow GitHub lookup. Enter shows it at once.
+    var NAME_PAUSE = 800;
+    var errorTimer = null;
+    function typed() { return input.value.trim().replace(/^@/, ""); }
+    input.addEventListener("input", function () {
+      var t = typed();
+      clearTimeout(errorTimer);
+      if (t === "" || LOGIN.test(t)) {
+        error.hidden = true;
+        name = t;
+        writeLink();
+        later(NAME_PAUSE);
+      } else {
+        errorTimer = setTimeout(function () { error.hidden = false; }, NAME_PAUSE);
+      }
+    });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var typed = input.value.trim().replace(/^@/, "");
-      if (!LOGIN.test(typed)) { error.hidden = false; return; }
+      var t = typed();
+      clearTimeout(errorTimer);
+      if (t !== "" && !LOGIN.test(t)) { error.hidden = false; return; }
       error.hidden = true;
-      name = typed;
+      name = t;
       apply();
+    });
+
+    var copy = document.getElementById("copy");
+    var copyTimer = null;
+    function flash(text) {
+      copy.textContent = text;
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { copy.textContent = "Copy"; }, 1500);
+    }
+    function selectLink() {
+      var range = document.createRange();
+      range.selectNodeContents(snippet);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    copy.addEventListener("click", function () {
+      var text = snippet.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { flash("Copied"); }, function () { selectLink(); flash("Press Ctrl+C"); });
+      } else {
+        selectLink();
+        flash("Press Ctrl+C");
+      }
     });
 
     fillZones();

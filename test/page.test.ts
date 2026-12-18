@@ -34,6 +34,20 @@ function page() {
   return { preview, note, snippet, error, submit, fire };
 }
 
+function change(id: string, value: boolean | string) {
+  const el = byId<HTMLInputElement | HTMLSelectElement>(id);
+  if (typeof value === "boolean") (el as HTMLInputElement).checked = value;
+  else el.value = value;
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+}
+function type(value: string) {
+  const el = byId<HTMLInputElement>("user");
+  el.value = value;
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
+const wait = (ms = 300) => vi.advanceTimersByTime(ms);
+const link = (p: ReturnType<typeof page>) => p.snippet.textContent!.match(/src="([^"]+)"/)![1];
+
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
@@ -102,14 +116,6 @@ describe("preview loading state", () => {
 describe("live options", () => {
   const CHAPTERS = ["beginning", "crown-jewel", "languages", "clock", "this-year", "summary"];
 
-  function change(id: string, value: boolean | string) {
-    const el = byId<HTMLInputElement | HTMLSelectElement>(id);
-    if (typeof value === "boolean") (el as HTMLInputElement).checked = value;
-    else el.value = value;
-    el.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-  const wait = () => vi.advanceTimersByTime(300);
-  const link = (p: ReturnType<typeof page>) => p.snippet.textContent!.match(/src="([^"]+)"/)![1];
 
   it("starts with every chapter on, the summary as poster, and each commit's own time", () => {
     page();
@@ -249,5 +255,79 @@ describe("live options", () => {
     expect(p.error.hidden).toBe(false);
     expect(p.preview.getAttribute("src")).toBe("/story/parvez?avatar=1");
     expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?avatar=1");
+  });
+});
+
+describe("one live builder", () => {
+  it("uses a typed name with the options, with no button to press", () => {
+    const p = page();
+    type("ketan");
+    for (const c of ["beginning", "crown-jewel", "languages", "clock", "this-year"]) change(`chapter-${c}`, false);
+    change("tz", "America/Los_Angeles");
+    wait(800);
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/ketan?chapters=summary&tz=America/Los_Angeles");
+    expect(p.preview.getAttribute("src")).toBe("/story/ketan?chapters=summary&tz=America/Los_Angeles");
+  });
+
+  it("has no submit button", () => {
+    page();
+    expect(document.querySelector('button[type="submit"]')).toBeNull();
+  });
+
+  it("updates the link as you type, and the card after a pause", () => {
+    const p = page();
+    type("ketan");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/ketan");
+    wait(799);
+    expect(p.preview.getAttribute("src")).toBe("/story/parvez?tz=America/Los_Angeles");
+    wait(1);
+    expect(p.preview.getAttribute("src")).toBe("/story/ketan");
+    expect(p.note.textContent).toMatch(/^Loading @ketan's story/);
+  });
+
+  it("shows the card at once on Enter", () => {
+    const p = page();
+    type("ketan");
+    p.submit("ketan");
+    expect(p.preview.getAttribute("src")).toBe("/story/ketan");
+  });
+
+  it("goes back to the example when the name is cleared", () => {
+    const p = page();
+    type("ketan");
+    wait(800);
+    type("");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME");
+    wait(800);
+    expect(p.preview.getAttribute("src")).toBe("/story/parvez");
+    expect(p.error.hidden).toBe(true);
+  });
+
+  it("waits for a pause before calling a typed name invalid, and keeps the last good one", () => {
+    const p = page();
+    type("ketan");
+    type("ketan-");
+    expect(p.error.hidden).toBe(true);
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/ketan");
+    wait(800);
+    expect(p.error.hidden).toBe(false);
+    type("ketan-x");
+    expect(p.error.hidden).toBe(true);
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/ketan-x");
+  });
+
+  it("copies the link", async () => {
+    const p = page();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    type("ketan");
+    const copy = byId<HTMLButtonElement>("copy");
+    copy.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(writeText).toHaveBeenCalledWith(p.snippet.textContent);
+    expect(copy.textContent).toBe("Copied");
+    wait(1500);
+    expect(copy.textContent).toBe("Copy");
   });
 });
