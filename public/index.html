@@ -19,7 +19,7 @@
   .builder h2 { margin: 0 0 4px; }
   .builder-grid { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 18px; }
   .result { margin: 0; position: sticky; top: 16px; }
-  .card { width: 100%; aspect-ratio: 2 / 1; border-radius: 18px; display: block; margin: 0 0 8px; background: #1a1826; transition: opacity .2s; }
+  .card { width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 18px; display: block; margin: 0 0 8px; background: #1a1826; transition: opacity .2s; }
   .card.loading { opacity: .45; animation: waiting 1.4s ease-in-out infinite alternate; }
   @keyframes waiting { to { opacity: .25; } }
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card.loading { animation: none; } }
@@ -44,7 +44,7 @@
   .options :disabled, .options label:has(:disabled) { opacity: .45; }
   .options [hidden] { display: none; }
   button { padding: 8px 16px; border-radius: 10px; border: 0; background: var(--pink); color: #1a0d16; font: 600 15px system-ui, sans-serif; cursor: pointer; }
-  pre { margin: 0 0 10px; white-space: pre-wrap; word-break: break-all; background: #15141f; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; color: var(--ink); font: 14px/1.5 ui-monospace, "SFMono-Regular", Menlo, monospace; }
+  pre { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; background: #15141f; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; color: var(--ink); font: 14px/1.5 ui-monospace, "SFMono-Regular", Menlo, monospace; }
   a { color: var(--pink); }
   footer { margin-top: 56px; color: var(--dim); font-size: 14px; }
   .note { font-size: 14px; }
