@@ -87,7 +87,11 @@ is your choice; anyone who can load your copy's images will see the result.
 npm ci
 npm test            # unit and rendering tests
 npm run typecheck
+npm run dev         # the landing page at http://localhost:3000
 ```
+
+`npm run dev` serves the page from this folder and gets the cards from the live
+site, so it needs no GitHub token. Set `GITREEL_UPSTREAM` to use another copy.
 
 To look at cards in a browser, render samples and screenshot them (needs Python
 Playwright and Chrome):
