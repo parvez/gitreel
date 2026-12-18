@@ -7,8 +7,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // so the page can be tested the way a visitor uses it.
 
 const html = readFileSync(resolve(process.cwd(), "public/index.html"), "utf8");
-const script = html.match(/<script>([\s\S]*?)<\/script>/)![1]!;
-const body = html.match(/<body>([\s\S]*)<\/body>/)![1]!.replace(/<script>[\s\S]*?<\/script>/, "");
+const parsed = new DOMParser().parseFromString(html, "text/html");
+const scriptEl = parsed.querySelector("script")!;
+const script = scriptEl.textContent!;
+scriptEl.remove();
+const body = parsed.body.innerHTML;
 
 function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   const el = document.getElementById(id);
