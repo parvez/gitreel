@@ -15,7 +15,10 @@
   h1 span { color: var(--pink); }
   h2 { font-size: 22px; margin: 44px 0 10px; }
   p { color: var(--dim); margin: 0 0 14px; }
-  .card { width: 100%; aspect-ratio: 2 / 1; border-radius: 22px; display: block; margin: 28px 0 8px; background: #1a1826; }
+  .card { width: 100%; aspect-ratio: 2 / 1; border-radius: 22px; display: block; margin: 28px 0 8px; background: #1a1826; transition: opacity .2s; }
+  .card.loading { opacity: .45; animation: waiting 1.4s ease-in-out infinite alternate; }
+  @keyframes waiting { to { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card.loading { animation: none; } }
   form { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 12px; }
   input { flex: 1 1 240px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #15141f; color: var(--ink); font: inherit; }
   button { padding: 12px 18px; border-radius: 12px; border: 0; background: var(--pink); color: #1a0d16; font: 600 16px system-ui, sans-serif; cursor: pointer; }
@@ -34,7 +37,7 @@
   <p>gitreel turns your public GitHub history into an animated card for your profile README: when you joined, your most-loved repo, your languages, when you code, your year, and the kind of coder you are.</p>
 
   <img class="card" id="preview" src="/story/parvez?tz=America/Los_Angeles" alt="An example gitreel story" width="840" height="420">
-  <p class="note" id="preview-note">Example: @parvez</p>
+  <p class="note" id="preview-note" aria-live="polite">Example: @parvez</p>
 
   <h2>Make yours</h2>
   <form id="form">
@@ -70,16 +73,43 @@
     var note = document.getElementById("preview-note");
     var snippet = document.getElementById("snippet");
     var error = document.getElementById("error");
+    var name = ""; // the user name entered, or "" for the @parvez example
+    var loading = false;
+
+    function caption() { return name ? "@" + name : "Example: @parvez"; }
+    function settle(text) {
+      loading = false;
+      preview.classList.remove("loading");
+      preview.removeAttribute("aria-busy");
+      note.textContent = text;
+    }
+
+    // Puts a card in the preview. A new card can take a while (the first look at
+    // someone reads their GitHub history), and the browser keeps the old card on
+    // screen until then, so the panel says it is loading.
+    function show(path) {
+      if (preview.getAttribute("src") === path) { settle(caption()); return; } // no load event will come
+      loading = true;
+      preview.classList.add("loading");
+      preview.setAttribute("aria-busy", "true");
+      preview.alt = "@" + (name || "parvez") + "'s GitHub story";
+      note.textContent = "Loading @" + (name || "parvez") + "'s story\u2026 the first look at someone can take up to 20 seconds.";
+      preview.src = path;
+    }
+    preview.addEventListener("load", function () { if (loading) settle(caption()); });
+    preview.addEventListener("error", function () {
+      if (loading) settle("Couldn't load @" + (name || "parvez") + "'s story. Try again in a minute.");
+    });
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var name = input.value.trim().replace(/^@/, "");
-      if (!LOGIN.test(name)) { error.hidden = false; return; }
+      var typed = input.value.trim().replace(/^@/, "");
+      if (!LOGIN.test(typed)) { error.hidden = false; return; }
       error.hidden = true;
+      name = typed;
       var path = "/story/" + encodeURIComponent(name);
-      preview.src = path;
-      preview.alt = name + "'s GitHub story";
-      note.textContent = "@" + name;
       snippet.textContent = '<img src="https://gitreel.banners.sh' + path + '" alt="My GitHub story" width="840">';
+      show(path);
     });
   })();
 </script>
