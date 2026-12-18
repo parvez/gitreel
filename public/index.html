@@ -20,12 +20,18 @@
   @keyframes waiting { to { opacity: .25; } }
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card.loading { animation: none; } }
   form { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 12px; }
-  input { flex: 1 1 240px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #15141f; color: var(--ink); font: inherit; }
+  #user { flex: 1 1 240px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #15141f; color: var(--ink); font: inherit; }
+  .options { margin: 8px 0 24px; }
+  .options fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px; padding: 8px 14px 12px; }
+  .options legend { color: var(--ink); padding: 0 6px; font-size: 15px; }
+  .options label { display: inline-flex; align-items: center; gap: 7px; margin: 6px 18px 0 0; color: var(--dim); font-size: 15px; }
+  .options .row { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 6px 0 0; }
+  .options select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: #15141f; color: var(--ink); font: 15px system-ui, sans-serif; max-width: 100%; }
+  .options input, .options select { accent-color: var(--pink); }
+  .options :disabled, .options label:has(:disabled) { opacity: .45; }
+  .options [hidden] { display: none; }
   button { padding: 12px 18px; border-radius: 12px; border: 0; background: var(--pink); color: #1a0d16; font: 600 16px system-ui, sans-serif; cursor: pointer; }
   pre { background: #15141f; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; color: var(--ink); font: 14px/1.5 ui-monospace, "SFMono-Regular", Menlo, monospace; }
-  table { border-collapse: collapse; width: 100%; font-size: 15px; }
-  td { border-top: 1px solid var(--line); padding: 8px 10px 8px 0; vertical-align: top; color: var(--dim); }
-  td:first-child { color: var(--ink); font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
   a { color: var(--pink); }
   footer { margin-top: 56px; color: var(--dim); font-size: 14px; }
   .note { font-size: 14px; }
@@ -45,17 +51,40 @@
     <button type="submit">Show my story</button>
   </form>
   <p class="note" id="error" hidden>That isn't a valid GitHub user name.</p>
+
+  <div class="options" id="options">
+    <fieldset>
+      <legend>Show</legend>
+      <label><input type="radio" name="mode" id="mode-story" value="story" checked> The animated story</label>
+      <label><input type="radio" name="mode" id="mode-still" value="still"> One chapter, still</label>
+      <select id="still" aria-label="Chapter to show" hidden>
+        <option value="beginning">Beginning</option>
+        <option value="crown-jewel">Crown jewel</option>
+        <option value="languages">Languages</option>
+        <option value="clock">Clock</option>
+        <option value="this-year">This year</option>
+        <option value="summary" selected>Summary</option>
+      </select>
+    </fieldset>
+    <fieldset>
+      <legend>Chapters in the story</legend>
+      <label><input type="checkbox" id="chapter-beginning" checked> Beginning</label>
+      <label><input type="checkbox" id="chapter-crown-jewel" checked> Crown jewel</label>
+      <label><input type="checkbox" id="chapter-languages" checked> Languages</label>
+      <label><input type="checkbox" id="chapter-clock" checked> Clock</label>
+      <label><input type="checkbox" id="chapter-this-year" checked> This year</label>
+      <label><input type="checkbox" id="chapter-summary" checked> Summary</label>
+      <div class="row"><label>When animations are off, show <select id="poster"></select></label></div>
+    </fieldset>
+    <div class="row">
+      <label>Time zone for the clock <select id="tz"></select></label>
+      <label><input type="checkbox" id="avatar"> Use my profile picture</label>
+    </div>
+  </div>
+
   <p>Paste this into your profile README:</p>
   <pre id="snippet">&lt;img src="https://gitreel.banners.sh/story/YOUR-NAME" alt="My GitHub story" width="840"&gt;</pre>
-
-  <h2>Options</h2>
-  <table>
-    <tr><td>chapter=crown-jewel</td><td>One chapter, still. Also <code>beginning</code>, <code>languages</code>, <code>clock</code>, <code>this-year</code>, <code>summary</code>.</td></tr>
-    <tr><td>chapters=clock,summary</td><td>Which chapters the story plays, in order.</td></tr>
-    <tr><td>poster=summary</td><td>The chapter shown when animations are turned off.</td></tr>
-    <tr><td>tz=Europe/Berlin</td><td>Time zone for the clock.</td></tr>
-    <tr><td>avatar=1</td><td>Your profile picture instead of a letter.</td></tr>
-  </table>
+  <p class="note">To change the order the chapters play in, edit <code>chapters=</code> in the link. The <a href="https://github.com/parvez/gitreel#readme">README</a> lists every option.</p>
 
   <h2>Privacy</h2>
   <p>gitreel reads only public GitHub data, at most about once a day, and keeps nothing else. Cards are plain images with no scripts.</p>
@@ -101,16 +130,99 @@
       if (loading) settle("Couldn't load @" + (name || "parvez") + "'s story. Try again in a minute.");
     });
 
+    // Live options. Server defaults (src/params.ts): every chapter in this order,
+    // the summary as poster (else the last chapter played), each commit's own
+    // time zone, no profile picture. The link only carries what differs.
+    var CHAPTERS = ["beginning", "crown-jewel", "languages", "clock", "this-year", "summary"];
+    var options = document.getElementById("options");
+    var boxes = CHAPTERS.map(function (c) { return document.getElementById("chapter-" + c); });
+    var still = document.getElementById("still");
+    var poster = document.getElementById("poster");
+    var tz = document.getElementById("tz");
+    var avatar = document.getElementById("avatar");
+    var mode = "story";
+    var posterChosen = false;
+    var timer = null;
+
+    function option(select, value, label) {
+      var o = document.createElement("option");
+      o.value = value;
+      o.textContent = label;
+      select.appendChild(o);
+    }
+    function labelOf(c) { return document.getElementById("chapter-" + c).parentNode.textContent.trim(); }
+    function played() { return CHAPTERS.filter(function (c, i) { return boxes[i].checked; }); }
+    function defaultPoster(list) { return list.indexOf("summary") >= 0 ? "summary" : list[list.length - 1]; }
+
+    function fillZones() {
+      var here = "";
+      var zones = [];
+      try { here = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+      try { if (typeof Intl.supportedValuesOf === "function") zones = Intl.supportedValuesOf("timeZone"); } catch (e) {}
+      option(tz, "", "Where each commit was made");
+      if (here) option(tz, here, "Yours: " + here.replace(/_/g, " "));
+      zones.forEach(function (z) { if (z !== here) option(tz, z, z.replace(/_/g, " ")); });
+      tz.value = "";
+    }
+    function fillPoster() {
+      var list = played();
+      var keep = poster.value;
+      while (poster.firstChild) poster.removeChild(poster.firstChild);
+      list.forEach(function (c) { option(poster, c, labelOf(c)); });
+      if (!posterChosen || list.indexOf(keep) < 0) { posterChosen = false; keep = defaultPoster(list); }
+      poster.value = keep;
+    }
+    function syncMode() {
+      still.hidden = mode !== "still";
+      boxes.forEach(function (b) { b.disabled = mode === "still"; });
+      poster.disabled = mode === "still";
+    }
+    function part(key, value) { return key + "=" + encodeURIComponent(value).replace(/%2F/g, "/").replace(/%2C/g, ","); }
+    function cardQuery() {
+      var parts = [];
+      if (mode === "still") {
+        parts.push(part("chapter", still.value));
+      } else {
+        var list = played();
+        if (list.length < CHAPTERS.length) parts.push(part("chapters", list.join(",")));
+        if (poster.value !== defaultPoster(list)) parts.push(part("poster", poster.value));
+      }
+      if (tz.value) parts.push(part("tz", tz.value));
+      if (avatar.checked) parts.push("avatar=1");
+      return parts.length ? "?" + parts.join("&") : "";
+    }
+    function apply() {
+      clearTimeout(timer);
+      timer = null;
+      var query = cardQuery();
+      snippet.textContent = '<img src="https://gitreel.banners.sh/story/' + (name ? encodeURIComponent(name) : "YOUR-NAME") + query + '" alt="My GitHub story" width="840">';
+      show("/story/" + encodeURIComponent(name || "parvez") + query);
+    }
+
+    options.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t.name === "mode") { mode = t.value; syncMode(); }
+      if (boxes.indexOf(t) >= 0) {
+        if (!played().length) t.checked = true; // a story needs at least one chapter
+        fillPoster();
+      }
+      if (t === poster) posterChosen = true;
+      clearTimeout(timer);
+      timer = setTimeout(apply, 300);
+    });
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var typed = input.value.trim().replace(/^@/, "");
       if (!LOGIN.test(typed)) { error.hidden = false; return; }
       error.hidden = true;
       name = typed;
-      var path = "/story/" + encodeURIComponent(name);
-      snippet.textContent = '<img src="https://gitreel.banners.sh' + path + '" alt="My GitHub story" width="840">';
-      show(path);
+      apply();
     });
+
+    fillZones();
+    fillPoster();
+    syncMode();
   })();
 </script>
 </body>

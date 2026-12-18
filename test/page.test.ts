@@ -95,3 +95,156 @@ describe("preview loading state", () => {
     expect(p.note.textContent).toBe("Example: @parvez");
   });
 });
+
+describe("live options", () => {
+  const CHAPTERS = ["beginning", "crown-jewel", "languages", "clock", "this-year", "summary"];
+
+  function change(id: string, value: boolean | string) {
+    const el = byId<HTMLInputElement | HTMLSelectElement>(id);
+    if (typeof value === "boolean") (el as HTMLInputElement).checked = value;
+    else el.value = value;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  const wait = () => vi.advanceTimersByTime(300);
+  const link = (p: ReturnType<typeof page>) => p.snippet.textContent!.match(/src="([^"]+)"/)![1];
+
+  it("starts with every chapter on, the summary as poster, and each commit's own time", () => {
+    page();
+    for (const c of CHAPTERS) expect(byId<HTMLInputElement>(`chapter-${c}`).checked).toBe(true);
+    expect(byId<HTMLInputElement>("mode-story").checked).toBe(true);
+    expect(byId<HTMLSelectElement>("poster").value).toBe("summary");
+    expect(byId<HTMLSelectElement>("tz").value).toBe("");
+    expect(byId<HTMLInputElement>("avatar").checked).toBe(false);
+  });
+
+  it("lists the visitor's zone right after the default, then every zone", () => {
+    page();
+    const values = [...byId<HTMLSelectElement>("tz").options].map((o) => o.value);
+    expect(values[0]).toBe("");
+    expect(values[1]).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    expect(values).toContain("Europe/Berlin");
+  });
+
+  it("still lists the visitor's zone where the browser can't list every zone", () => {
+    const intl = Intl as unknown as { supportedValuesOf?: unknown };
+    const saved = intl.supportedValuesOf;
+    delete intl.supportedValuesOf;
+    try {
+      page();
+      const values = [...byId<HTMLSelectElement>("tz").options].map((o) => o.value);
+      expect(values).toEqual(["", Intl.DateTimeFormat().resolvedOptions().timeZone]);
+    } finally {
+      intl.supportedValuesOf = saved;
+    }
+  });
+
+  it("waits for a short pause before redrawing", () => {
+    const p = page();
+    change("avatar", true);
+    expect(p.preview.getAttribute("src")).toBe("/story/parvez?tz=America/Los_Angeles");
+    wait();
+    expect(p.preview.getAttribute("src")).toBe("/story/parvez?avatar=1");
+  });
+
+  it("keeps the link plain when nothing differs from the defaults", () => {
+    const p = page();
+    change("avatar", true);
+    change("avatar", false);
+    wait();
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME");
+    expect(p.preview.getAttribute("src")).toBe("/story/parvez");
+  });
+
+  it("lists the chapters that play when some are off, and moves the poster off a removed chapter", () => {
+    const p = page();
+    change("chapter-clock", false);
+    change("chapter-summary", false);
+    wait();
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?chapters=beginning,crown-jewel,languages,this-year");
+    const poster = byId<HTMLSelectElement>("poster");
+    expect([...poster.options].map((o) => o.value)).toEqual(["beginning", "crown-jewel", "languages", "this-year"]);
+    expect(poster.value).toBe("this-year");
+  });
+
+  it("adds the poster only when it isn't the server's own choice", () => {
+    const p = page();
+    change("poster", "languages");
+    wait();
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?poster=languages");
+    change("poster", "summary");
+    wait();
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME");
+  });
+
+  it("never lets the last chapter be turned off", () => {
+    page();
+    for (const c of CHAPTERS) change(`chapter-${c}`, false);
+    const on = CHAPTERS.filter((c) => byId<HTMLInputElement>(`chapter-${c}`).checked);
+    expect(on).toEqual(["summary"]);
+  });
+
+  it("uses one still chapter in still mode, and ignores the story-only choices", () => {
+    const p = page();
+    change("chapter-clock", false);
+    change("poster", "languages");
+    change("mode-still", true);
+    expect(byId<HTMLSelectElement>("still").hidden).toBe(false);
+    expect(byId<HTMLInputElement>("chapter-beginning").disabled).toBe(true);
+    expect(byId<HTMLSelectElement>("poster").disabled).toBe(true);
+    change("still", "clock");
+    wait();
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?chapter=clock");
+    change("mode-story", true);
+    expect(byId<HTMLSelectElement>("still").hidden).toBe(true);
+    expect(byId<HTMLInputElement>("chapter-beginning").disabled).toBe(false);
+  });
+
+  it("puts options in a fixed order", () => {
+    const p = page();
+    change("chapter-clock", false);
+    change("poster", "languages");
+    change("tz", "Europe/Berlin");
+    change("avatar", true);
+    wait();
+    expect(link(p)).toBe(
+      "https://gitreel.banners.sh/story/YOUR-NAME?chapters=beginning,crown-jewel,languages,this-year,summary&poster=languages&tz=Europe/Berlin&avatar=1",
+    );
+    change("mode-still", true);
+    change("still", "clock");
+    wait();
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?chapter=clock&tz=Europe/Berlin&avatar=1");
+  });
+
+  it("applies the options to the example before a name, and to the name after", () => {
+    const p = page();
+    change("avatar", true);
+    wait();
+    expect(p.preview.getAttribute("src")).toBe("/story/parvez?avatar=1");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?avatar=1");
+    p.submit("ketan");
+    expect(p.preview.getAttribute("src")).toBe("/story/ketan?avatar=1");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/ketan?avatar=1");
+  });
+
+  it("doesn't stay loading when an option is flipped and flipped back", () => {
+    const p = page();
+    change("avatar", true);
+    wait();
+    p.fire("load");
+    change("avatar", false);
+    change("avatar", true);
+    wait();
+    expect(p.preview.classList.contains("loading")).toBe(false);
+    expect(p.note.textContent).toBe("Example: @parvez");
+  });
+
+  it("keeps the preview and link when an invalid name is entered after changing options", () => {
+    const p = page();
+    change("avatar", true);
+    wait();
+    p.submit("bad name");
+    expect(p.error.hidden).toBe(false);
+    expect(p.preview.getAttribute("src")).toBe("/story/parvez?avatar=1");
+    expect(link(p)).toBe("https://gitreel.banners.sh/story/YOUR-NAME?avatar=1");
+  });
+});
