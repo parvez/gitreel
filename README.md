@@ -1,5 +1,7 @@
 # gitreel
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 An animated story card of your GitHub life, for your profile README. Six short
 chapters fade from one to the next: when you joined, your most-loved repo, your
 languages, when you code, your year, and the kind of coder you are.
@@ -118,4 +120,4 @@ See [`SECURITY.md`](SECURITY.md) to report a problem privately.
 
 ## Licence
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE) (MIT + No Claude). Third-party parts keep their own licences; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
