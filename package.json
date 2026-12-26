@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "An animated story card of your GitHub life, for your profile README.",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
